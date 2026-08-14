@@ -1,0 +1,23 @@
+# Optional: demonstrates Kubernetes-native autoscaling.
+# Requires the metrics-server addon (see docs/deployment-guide.md for the
+# one-line install). Apply this AFTER metrics-server is running, or the
+# HPA will show "unknown" for current CPU usage.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: demo-app
+  namespace: demo-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: demo-app
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
